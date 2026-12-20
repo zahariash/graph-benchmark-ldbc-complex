@@ -48,6 +48,7 @@ Each engine directory contains its ingestion script, queries and benchmark harne
 | Ladybug | [Setup and ingestion](ladybugdb/README.md) | Embedded |
 | lance-csr | [Setup and ingestion](lance_csr/README.md) | Embedded, over Lance datasets |
 | DuckDB (DuckPGQ) | [Setup and ingestion](duckdb/README.md) | Embedded, SQL/PGQ over DuckDB tables |
+| Relate | [Setup and ingestion](relate/README.md) | Embedded, graph held in memory |
 
 The schema uses separate relationship types such as `postHasCreator` and `commentHasCreator`, and `Place` and `Organisation` nodes with a `type` property. Configure Neo4j using `neo4j/.env.example`; local credentials and database files are ignored by Git.
 
@@ -132,6 +133,7 @@ Each engine's `query.py` implements IC1–IC14. The module docstrings describe t
 - City/Country and University/Company become Place and Organisation.
 - IC1 omits person emails and languages, which ingestion does not load, and uses an explicit null check for missing universities.
 - Kuzu and Ladybug use their shortest-path syntax and `EXISTS` subqueries where required.
+- Relate runs Neo4j's text unchanged for all 14 queries; IC13 fails and IC14 times out (see [Relate](#relate)).
 - lance-csr runs Neo4j's text unchanged for all 14 queries. A faster IC14 written without `reduce()` is in the [lance-csr README](lance_csr/README.md#alternative-ic14-syntax), but it isn't used in the saved results.
 - DuckDB (DuckPGQ) uses SQL/PGQ `GRAPH_TABLE` over single-label vertex tables and derived `Message` tables (`Message`, `messageHasCreator`, `messageIsLocatedIn`, `likes`, `replyOf`), expresses `OPTIONAL MATCH` as SQL `LEFT JOIN`s, and builds IC14 from `ANY SHORTEST` distances plus a recursive CTE because DuckPGQ has no `ALL SHORTEST`. A faster union rewrite for 1–2 hop friends is in the [DuckDB README](duckdb/README.md#alternative-12-hop-syntax), but isn't used in the saved results.
 
@@ -175,3 +177,7 @@ The table gives mean latencies in milliseconds. Each number in brackets is Neo4j
 | IC12 | 133.9 | 92.3 (1.45x) | 19.4 (6.91x) | 13.8 (9.73x) | 7.9 (16.86x) | 18.4 (7.28x) |
 | IC13 | 0.9 | 14.2 (0.06x) | 0.8 (1.22x) | 0.7 (1.27x) | 0.5 (1.76x) | 17.9 (0.05x) |
 | IC14 | 522.6 | 1871.2 (0.28x) | 36.7 (14.22x) | 195.4 (2.67x) | 215.0 (2.43x) | 41.2 (12.69x) |
+
+### Relate
+
+Relate 1.7.0 was measured on 2026-12-20 on a different machine (AMD Ryzen 9 6900HS, 16 logical CPUs, 30 GiB RAM, Linux, Python 3.13.16), so it isn't in the table above. It ran Neo4j's IC1–IC14 text unchanged with the 10-second limit ([output](results/relate-1.7.0.txt)). IC1–IC12 pass their golden-answer checks, with means from 0.7 ms (IC8) to 3.7 s (IC5). IC13 fails with a `ShortestPathCommonEndNodes` error, raised when its `shortestPath` variable is tested with `IS NULL`, and IC14 exceeds the limit. Both have rewrites that pass the check, described in the [Relate README](relate/README.md#execute-queries) and not used here.

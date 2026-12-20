@@ -16,7 +16,7 @@ HEADER_RE = re.compile(r"Name \(time in (?P<unit>[^)]+)\)")
 FAILED_RE = re.compile(r"^FAILED \S+::(?P<name>\S+) - (?P<error>\w+)")
 UNIT_TO_MS = {"s": 1000.0, "ms": 1.0, "us": 0.001, "µs": 0.001, "ns": 0.000001}
 # Column order; unlisted engines go last, alphabetically.
-ENGINE_ORDER = ["neo4j", "kuzu", "ladybug", "lance-csr", "duckdb"]
+ENGINE_ORDER = ["neo4j", "kuzu", "ladybug", "lance-csr", "duckdb", "relate"]
 
 
 def engine_sort_key(path: Path) -> tuple[int, str]:
@@ -58,7 +58,11 @@ def query_number(name: str) -> int:
 
 def main() -> None:
     results_dir = Path(__file__).resolve().parent
-    files = sorted(results_dir.glob("*.txt"), key=engine_sort_key)
+    # Relate was measured on different hardware than the other engines
+    files = sorted(
+        (path for path in results_dir.glob("*.txt") if not path.stem.startswith("relate")),
+        key=engine_sort_key,
+    )
     if not files:
         raise SystemExit("No .txt files found in results directory.")
 
