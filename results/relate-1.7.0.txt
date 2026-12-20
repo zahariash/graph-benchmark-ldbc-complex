@@ -1,0 +1,169 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.16, pytest-9.1.1, pluggy-1.7.0
+benchmark: 5.3.0 (defaults: timer=time.perf_counter disable_gc=True min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=5)
+rootdir: /data/tmp/relate-bench/complex
+configfile: pyproject.toml
+plugins: asyncio-1.4.0, benchmark-5.3.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 14 items
+
+benchmark_query.py ............FF                                        [100%]
+
+=================================== FAILURES ===================================
+____________________________ test_benchmark_query13 ____________________________
+
+benchmark = <pytest_benchmark.fixture.BenchmarkFixture object at 0x79001a9f0050>
+conn = <relate.connection.Connection object at 0x79001acc3e00>
+check_result = <function assert_golden at 0x79001acd14e0>
+
+    def test_benchmark_query13(benchmark, conn, check_result):
+>       result = benchmark(query.run_query13, conn)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+benchmark_query.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../.venv/lib/python3.13/site-packages/pytest_benchmark/fixture.py:195: in __call__
+    return self._raw(function_to_benchmark, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../.venv/lib/python3.13/site-packages/pytest_benchmark/fixture.py:227: in _raw
+    duration, iterations, loops_range = self._calibrate_timer(runner)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../.venv/lib/python3.13/site-packages/pytest_benchmark/fixture.py:412: in _calibrate_timer
+    duration = runner(loops_range)
+               ^^^^^^^^^^^^^^^^^^^
+../.venv/lib/python3.13/site-packages/pytest_benchmark/fixture.py:147: in runner
+    function_to_benchmark(*args, **kwargs)
+query.py:371: in run_query13
+    return _execute(conn, "IC13", query, _params(params))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+query.py:35: in _execute
+    return [dict(row) for row in conn.execute(query, params)]
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../.venv/lib/python3.13/site-packages/relate/connection.py:296: in execute
+    result = self._raw_execute(query, params, read_only=read_only)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../.venv/lib/python3.13/site-packages/relate/connection.py:284: in _raw_execute
+    return _native_statement(self._db.execute, query, params, read_only)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fn = <built-in method execute of builtins.Database object at 0x3e89e040>
+args = ('\n        MATCH\n            (person1:Person {ID: $person1Id}),\n            (person2:Person {ID: $person2Id}),\n   ...SE length(path)\n            END AS shortestPathLength\n    ', {'person1Id': 1131, 'person2Id': 19791209300775}, False)
+
+    def _native_statement(fn: Callable[..., Any], *args: Any) -> Any:
+        """``_native`` plus the parameter-conversion mapping every
+        statement-bearing call (`execute`, `classify`) shares: an integer out
+        of 64-bit range is a ``DataError``, an unconvertible parameter type a
+        ``ProgrammingError`` — one home, so the wording and the exception
+        choice cannot drift between the two."""
+        try:
+            return fn(*args)
+        except (RelateNativeError, RuntimeError) as e:
+>           raise _map_call_error(e) from None
+E           relate.exceptions.OperationalError: ShortestPathCommonEndNodes: The shortest path algorithm does not work when the start and end nodes are the same.
+
+../.venv/lib/python3.13/site-packages/relate/connection.py:68: OperationalError
+____________________________ test_benchmark_query14 ____________________________
+
+conn = <relate.connection.Connection object at 0x79001acc3e00>, name = 'IC14'
+query = '\n        MATCH path = allShortestPaths((person1:Person {ID: $person1Id})-[:knows*0..]-(person2:Person {ID: $person2I...eight2 | w + v) AS w2\n        RETURN personIdsInPath, (w1 + w2) AS pathWeight\n        ORDER BY pathWeight DESC\n    '
+params = {'person1Id': 1131, 'person2Id': 19791209300775}
+
+    def _execute(conn: relate.Connection, name: str, query: str, params: dict[str, Any]) -> list[dict[str, Any]]:
+        try:
+>           return [dict(row) for row in conn.execute(query, params)]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+query.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../.venv/lib/python3.13/site-packages/relate/connection.py:296: in execute
+    result = self._raw_execute(query, params, read_only=read_only)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../.venv/lib/python3.13/site-packages/relate/connection.py:284: in _raw_execute
+    return _native_statement(self._db.execute, query, params, read_only)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fn = <built-in method execute of builtins.Database object at 0x3e89e040>
+args = ('\n        MATCH path = allShortestPaths((person1:Person {ID: $person1Id})-[:knows*0..]-(person2:Person {ID: $person2... + w2) AS pathWeight\n        ORDER BY pathWeight DESC\n    ', {'person1Id': 1131, 'person2Id': 19791209300775}, False)
+
+    def _native_statement(fn: Callable[..., Any], *args: Any) -> Any:
+        """``_native`` plus the parameter-conversion mapping every
+        statement-bearing call (`execute`, `classify`) shares: an integer out
+        of 64-bit range is a ``DataError``, an unconvertible parameter type a
+        ``ProgrammingError`` — one home, so the wording and the exception
+        choice cannot drift between the two."""
+        try:
+            return fn(*args)
+        except (RelateNativeError, RuntimeError) as e:
+>           raise _map_call_error(e) from None
+E           relate.exceptions.OperationalError: query timed out after 10s
+
+../.venv/lib/python3.13/site-packages/relate/connection.py:68: OperationalError
+
+The above exception was the direct cause of the following exception:
+
+benchmark = <pytest_benchmark.fixture.BenchmarkFixture object at 0x79001a9f07d0>
+conn = <relate.connection.Connection object at 0x79001acc3e00>
+check_result = <function assert_golden at 0x79001acd14e0>
+
+    def test_benchmark_query14(benchmark, conn, check_result):
+>       result = benchmark(query.run_query14, conn)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+benchmark_query.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../.venv/lib/python3.13/site-packages/pytest_benchmark/fixture.py:195: in __call__
+    return self._raw(function_to_benchmark, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../.venv/lib/python3.13/site-packages/pytest_benchmark/fixture.py:227: in _raw
+    duration, iterations, loops_range = self._calibrate_timer(runner)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../.venv/lib/python3.13/site-packages/pytest_benchmark/fixture.py:412: in _calibrate_timer
+    duration = runner(loops_range)
+               ^^^^^^^^^^^^^^^^^^^
+../.venv/lib/python3.13/site-packages/pytest_benchmark/fixture.py:147: in runner
+    function_to_benchmark(*args, **kwargs)
+query.py:403: in run_query14
+    return _execute(conn, "IC14", query, _params(params))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+conn = <relate.connection.Connection object at 0x79001acc3e00>, name = 'IC14'
+query = '\n        MATCH path = allShortestPaths((person1:Person {ID: $person1Id})-[:knows*0..]-(person2:Person {ID: $person2I...eight2 | w + v) AS w2\n        RETURN personIdsInPath, (w1 + w2) AS pathWeight\n        ORDER BY pathWeight DESC\n    '
+params = {'person1Id': 1131, 'person2Id': 19791209300775}
+
+    def _execute(conn: relate.Connection, name: str, query: str, params: dict[str, Any]) -> list[dict[str, Any]]:
+        try:
+            return [dict(row) for row in conn.execute(query, params)]
+        except relate.OperationalError as e:
+            if getattr(e, "kind", None) == "StatementTimeout":
+>               raise TimeoutError(f"{name} exceeded {QUERY_TIMEOUT_SECONDS:g} s") from e
+E               TimeoutError: IC14 exceeded 10 s
+
+query.py:38: TimeoutError
+
+------------------------------------------------------------------------------------------- benchmark: 12 tests -------------------------------------------------------------------------------------------
+Name (time in ms)                 Min                   Max                  Mean             StdDev                Median                IQR            Outliers         OPS            Rounds  Iterations
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+test_benchmark_query1         30.4285 (43.99)       39.3136 (42.06)       32.5792 (44.79)     2.4758 (116.05)      31.6905 (43.82)     3.0491 (123.82)        2;1     30.6944 (0.02)         17           1
+test_benchmark_query10     1,397.8549 (>1000.0)  1,424.0047 (>1000.0)  1,409.1128 (>1000.0)  11.2607 (527.83)   1,407.0553 (>1000.0)  19.6671 (798.66)        1;0      0.7097 (0.00)          5           1
+test_benchmark_query11         9.1740 (13.26)       11.0881 (11.86)       10.0175 (13.77)     0.4627 (21.69)        9.9664 (13.78)     0.7108 (28.87)        35;0     99.8258 (0.07)         89           1
+test_benchmark_query12       206.0655 (297.89)     215.4170 (230.45)     211.9793 (291.44)    3.5085 (164.46)     212.8045 (294.28)    3.0114 (122.29)        1;1      4.7174 (0.00)          5           1
+test_benchmark_query2         21.2842 (30.77)       24.3872 (26.09)       22.3714 (30.76)     0.7166 (33.59)       22.1823 (30.68)     1.0994 (44.65)        14;0     44.6999 (0.03)         41           1
+test_benchmark_query3      1,851.5410 (>1000.0)  1,921.2924 (>1000.0)  1,873.1432 (>1000.0)  27.7705 (>1000.0)  1,865.0301 (>1000.0)  25.9285 (>1000.0)       1;0      0.5339 (0.00)          5           1
+test_benchmark_query4         45.2018 (65.34)       49.0785 (52.50)       46.8579 (64.42)     1.1719 (54.93)       46.8817 (64.83)     1.9634 (79.73)         7;0     21.3411 (0.02)         19           1
+test_benchmark_query5      3,679.1377 (>1000.0)  3,742.5466 (>1000.0)  3,700.2566 (>1000.0)  25.7977 (>1000.0)  3,689.9849 (>1000.0)  33.0448 (>1000.0)       1;0      0.2703 (0.00)          5           1
+test_benchmark_query6      1,072.4511 (>1000.0)  1,093.9897 (>1000.0)  1,081.9379 (>1000.0)   7.8969 (370.16)   1,081.5246 (>1000.0)   9.0146 (366.08)        2;0      0.9243 (0.00)          5           1
+test_benchmark_query7          8.3090 (12.01)       10.1056 (10.81)        9.3261 (12.82)     0.4457 (20.89)        9.3302 (12.90)     0.7625 (30.96)        36;0    107.2259 (0.08)         96           1
+test_benchmark_query8          0.6917 (1.0)          0.9348 (1.0)          0.7274 (1.0)       0.0213 (1.0)          0.7231 (1.0)       0.0246 (1.0)        123;13  1,374.8294 (1.0)         525           1
+test_benchmark_query9      1,129.9660 (>1000.0)  1,184.8254 (>1000.0)  1,168.4889 (>1000.0)  22.7347 (>1000.0)  1,176.5392 (>1000.0)  26.7854 (>1000.0)       1;0      0.8558 (0.00)          5           1
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Legend:
+  Outliers: 1 Standard Deviation from Mean; 1.5 IQR (InterQuartile Range) from 1st Quartile and 3rd Quartile.
+  OPS: Operations Per Second, computed as 1 / Mean
+=========================== short test summary info ============================
+FAILED benchmark_query.py::test_benchmark_query13 - relate.exceptions.Operati...
+FAILED benchmark_query.py::test_benchmark_query14 - TimeoutError: IC14 exceed...
+=================== 2 failed, 12 passed in 112.76s (0:01:52) ===================
